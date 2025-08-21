@@ -8,7 +8,7 @@ For the moment there's only some notes haphazardly put together info.
 
 - [App configurations](App-configurations)
 - [Architecture](Architecture)
-- [Canvas rendering](Canvas-rendering.md)
-- [Development style](Development-style.md)
-- [Philosophy](Philosophy.md)
-- [Storage system](Storage-system.md)
+- [Canvas rendering](Canvas-rendering)
+- [Development style](Development-style)
+- [Philosophy](Philosophy)
+- [Storage system](Storage-system)
