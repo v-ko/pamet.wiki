@@ -2,7 +2,7 @@
 
 Welcome to the wiki! Here's where the developer documentation lives.
 
-For the moment there's only some notes haphazardly put together info.
+For the moment there's only some haphazardly put together info.
 
 ## Index
 
