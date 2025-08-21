@@ -6,9 +6,9 @@ For the moment there's only some notes haphazardly put together info.
 
 ## Index
 
-- [App configurations](App%20configurations.md)
-- [Architecture](Architecture.md)
-- [Canvas rendering](Canvas%20rendering.md)
-- [Development style](Development%20style.md)
+- [App configurations](App-configurations)
+- [Architecture](Architecture)
+- [Canvas rendering](Canvas-rendering.md)
+- [Development style](Development-style.md)
 - [Philosophy](Philosophy.md)
-- [Storage system](Storage%20system.md)
+- [Storage system](Storage-system.md)
