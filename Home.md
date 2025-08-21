@@ -1,1 +1,1 @@
-Welcome to the pamet wiki!
+Welcome to the wiki! Here's where the developer documentation lives.
