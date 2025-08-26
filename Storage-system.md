@@ -1,5 +1,10 @@
+# Version control system
+Pamet has a version control system (part of the Fusion submodule). It's used to track document changes for the purposes of local event sourcing and persistence and mainly - cross-device-sync capability.
 
+**It differs from git in that commits have random ids and content hashes depend only on the repo snapshot**. So changes to the previous nodes in the branch will not cause a hash change in the commit. But also hashes cannot be used as ids or for integrity checking of the chain-of-changes. This is the case because we want to be able to compact (squash) parts of branches without the need to rebase. Commits are made for every user action, and if we don't squash them this will quickly cause overhead on repo-load and device sync.
+*There should be a reference to the auto-merge mechanism for real-time collaboration here*, so that the requirements for the VCS become clear, but for now you can look at the notes below.
 
+# Notes from the implementation
 - Use cases relevant to the problem
   - Offline work and device sync
   - Inter-tab sync, desktop server sync
@@ -35,7 +40,7 @@
       * I.e. when there's a new commit on just one branch for a sync window - the local node adopts it regardless of seniority. If there's commits on more than one branch - the most senior node waits for others to sync to it and then merges their (at this point non-conflicting) changes.
       * Regarding the "sync window" - all VCS updates (commit additions - remote and local) are pushed to a queue to be processed in the same worker (local/indexdb repo service) by a merge-handler function. So a sync-window is the span between two runs of the merge-handler.
     * When merging a commit from a more senior node - it's changes are checked for conflicts with all local commits (that come after). Since the granularity of changes in the change-sets is 1st level key-value pairs - if the same key is altered in the senior and local changes - the local changes get reduced to omit the conflicting keys. In the process a diff is produced that syncs the local state to the latest (that's a result of the merge). That effectively happens by reverting the local commits (the ones in the sync window) and applying the remote + the reduced local ones.
-  - Commit squishing - after all nodes adopt a commit - the commit history behind it can be squished into it. I.e. this commit can hold the entire state. This is benefitial, since on app init the state is restored from these commits. There could be a snapshot caching mechanism, but lets not get ahead of ourselves.
+  - Commit squashing - after all nodes adopt a commit - the commit history behind it can be squashed into it. I.e. this commit can hold the entire state. This is benefitial, since on app init the state is restored from these commits. There could be a snapshot caching mechanism, but lets not get ahead of ourselves.
   - Node dropout: since there's a max commit buffer (memory constraint) and we assume active nodes will sync often enough - if a node (regardless of seniority) has not synced for a while - it can be "dropped out". Not necessarily deauthorized but we treat it as a junior and resync it with the latest state before restoring it's normal status. There may be an explicit approval by the user for this.
 
 Schematics:
