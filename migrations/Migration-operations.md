@@ -30,7 +30,7 @@ graph TD
     B -.-> F["backup → __migration_backup_v4_to_v5__/"]
 ```
 
-1. **Page conversion**: Each `.pam4.json` is converted to `<page_id>.canvas` with schema version 5. Image notes are resolved in the same pass — local files are copied to `<repo>/images/`, `ImageItem` entities are created in the page payload, and notes get `content.image_id` instead of `content.image`.
+1. **Page conversion**: Each `.pam4.json` is converted to `<page_id>.canvas` with schema version 5. Image notes are resolved in the same pass — local files are copied to `<repo>/images/`, `ImageItem` entities are created in the page payload, and notes get `content.image: { id, path, width, height }` instead of `content.image`.
 2. **Repo properties migration**: `.pamet/settings.json` → `.pamet/properties.json`, key rename `home_page` → `default_page_id`
 3. **Legacy project config**: `project.pamet.json` (if present) has its `image_items` folded into the owning pages' `file_items` arrays, then the config file is deleted
 
