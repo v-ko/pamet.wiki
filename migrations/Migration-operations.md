@@ -12,7 +12,7 @@ Special operations upon migration may include:
 graph LR
     A["desktop_app/main"] --> B["PFM.load()"]
     B --> C["MigrationManager<br/>.do_all_migrations()"]
-    C --> D["_load_all_entities()<br/>read .canvas files"]
+    C --> D["_load_all_entities()<br/>read .canvas.html files"]
     D --> E["FileStorageAdapter<br/>.rebuild_index()"]
     E --> F["FSSyncService<br/>.start_watching()"]
 ```
@@ -23,16 +23,16 @@ Only V4→V5 runs automatically because `.pam4.json` files are unambiguous. Runs
 
 ```mermaid
 graph TD
-    A["Scan for .pam4.json files"] --> B["Convert each to V5 format<br/>+ resolve images → ImageItem"]
-    B --> C["Write &lt;page_id&gt;.canvas"]
-    A --> D["migrate_repo_properties_file()<br/>settings.json → properties.json<br/>home_page → default_page_id"]
-    C --> E["migrate_legacy_project_config()<br/>fold project.pamet.json<br/>into page payloads"]
+    A["Scan for .pam4.json files"] --> B["Convert each to V5 format<br/>+ resolve images inline"]
+    B --> C["Write &lt;page_name&gt;.canvas.html"]
+    A --> D["migrate_repo_properties_file()<br/>settings.json → properties.json<br/>home_page → home_page_id"]
     B -.-> F["backup → __migration_backup_v4_to_v5__/"]
+    C --> G["migrate_backups_layout()<br/>flatten nested backups,<br/>fix timestamp files & filenames"]
 ```
 
-1. **Page conversion**: Each `.pam4.json` is converted to `<page_id>.canvas` with schema version 5. Image notes are resolved in the same pass — local files are copied to `<repo>/images/`, `ImageItem` entities are created in the page payload, and notes get `content.image: { id, path, width, height }` instead of `content.image`.
-2. **Repo properties migration**: `.pamet/settings.json` → `.pamet/properties.json`, key rename `home_page` → `default_page_id`
-3. **Legacy project config**: `project.pamet.json` (if present) has its `image_items` folded into the owning pages' `file_items` arrays, then the config file is deleted
+1. **Page conversion**: Each `.pam4.json` is converted to `<page_name>.canvas.html` with schema version 5. Image notes are resolved in the same pass — images under `.pamet/media/` or outside the repo are copied to `<repo>/images/`, images already in user-facing folders stay in place. Notes get `content.image: { path, width, height, hash }` with inline references (no separate entity). Internal link notes get `content.page_ref` and `content.text` set to the target page name.
+2. **Repo properties migration**: `.pamet/settings.json` → `.pamet/properties.json`, key rename `home_page` → `home_page_id`
+3. **Backup layout migration**: Flattens nested `backups/backups/`, moves timestamp files into the backups dir, fixes doubled `+` in backup filenames
 
 Details: [v4-to-v5.md](v4-to-v5.md)
 
@@ -64,4 +64,4 @@ graph LR
 | V2 | `.misl` | Integer per page | `"r;g;b;a"` string | Text prefix | `<page_name>.misl` |
 | V3 | `.json` | Integer per page | `[r,g,b,a]` array | Text prefix | `<page_name>.json` |
 | V4 | `.pam4.json` | `[page_id, own_id]` | `[r,g,b,a]` normalized floats | `TextNote`, `ImageNote`, `ScriptNote`, `CardNote` | `<slug>-<page_id>.pam4.json` |
-| V5 | `.canvas` | `"pageId-ownId"` string | Named color roles | `CardNote` (unified) | `<page_id>.canvas` |
+| V5 | `.canvas.html` | `"pageId-ownId"` string | Named color roles | `CardNote` (unified) | `<page_name>.canvas.html` |
